@@ -223,7 +223,7 @@ async function run() {
     clearMarks();
     SND.win();
     const kind = islandOf(lvIdx).kind;
-    if (lv.item === 'boat') await world.sail(); else await world.equip(kind === 'barn' || kind === 'house' ? 'keep' : 'wear');
+    if (lv.item === 'boat') await world.sail(); else await world.equip(kind === 'barn' || kind === 'house' ? 'keep' : 'wear', wearables(lv.lv).map(l => l.item));
     win(countBlocks(prog));
   }
   running = false; setRunUI(false);

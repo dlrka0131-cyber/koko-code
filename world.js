@@ -289,9 +289,36 @@ export function createWorld(container) {
   }
 
   // 준비물이 로봇에게 날아와 입혀짐 → 한 바퀴 돌며 자랑
-  async function equip(mode = 'wear') {
+  async function equip(mode = 'wear', order = []) {
     busy = true;
-    if (goal && mode === 'keep') {
+    if (goal && mode === 'keep' && roomKind && portraitEl) {
+      // 1) 섬 위 물건이 오른쪽 위 '내 집/창고' 창으로 날아감 (창이 위에 덮여 있어 창 안으로 쏙 들어가 보임)
+      goal.userData.flying = true;
+      goal.traverse(o => { if (o.isMesh) { o.userData.cs ??= o.castShadow; o.castShadow = false; } }); // 하늘 높이 뜨면 그림자가 바다에 떨어져 엉뚱한 데로 가는 것처럼 보임
+      const from = goal.position.clone(), s0 = goal.scale.x;
+      const [sx, sy, sz] = roomSpot(itemId, order);
+      const c = renderer.domElement.getBoundingClientRect(), p = portraitEl.getBoundingClientRect();
+      roomCam(p.width / p.height);
+      const v = new THREE.Vector3(ROOM.x + sx, sy, sz).project(pcam); // 창 안 자리 → 창 위 위치
+      const px = p.left - c.left + (v.x + 1) / 2 * p.width, py = p.top - c.top + (1 - v.y) / 2 * p.height;
+      const ray = new THREE.Vector3(px / c.width * 2 - 1, 1 - py / c.height * 2, 0.5).unproject(camera).sub(camera.position).normalize();
+      const to = camera.position.clone().addScaledVector(ray, camera.position.distanceTo(from) * 0.55);
+      await tween(750, t => {
+        const e = t * t * (3 - 2 * t);
+        goal.position.lerpVectors(from, to, e); goal.position.y += Math.sin(Math.PI * t) * 0.9;
+        goal.scale.setScalar(s0 * (1 - 0.45 * e)); goal.rotation.y += 0.2;
+      });
+      goal.visible = false;
+      // 2) 창 안(집·창고)에서 앞쪽으로 들어와 제자리에 놓임
+      const o = makeItem(itemId); fit(o, roomSize(itemId)); const s1 = o.scale.x;
+      rooms[roomKind].userData.items.add(o);
+      const a = new THREE.Vector3(sx * 0.5, sy + 0.5, 1.6), b = new THREE.Vector3(sx, sy, sz);
+      await tween(550, t => {
+        const e = 1 - (1 - t) ** 3;
+        o.position.lerpVectors(a, b, e); o.position.y += Math.sin(Math.PI * t) * 0.25;
+        o.scale.setScalar(s1 * (1.6 - 0.6 * e)); o.rotation.y = (1 - e) * Math.PI * 2;
+      });
+    } else if (goal && mode === 'keep') {
       goal.userData.flying = true;
       const from = goal.position.clone(), s0 = goal.scale.x;
       await tween(800, t => {
@@ -349,7 +376,7 @@ export function createWorld(container) {
   }
 
   function reset() {
-    if (goal) { const [x, z] = goal.userData.home; goal.visible = true; goal.userData.flying = false; goal.position.set(x, 0.65, z); goal.scale.setScalar(goal.userData.s); }
+    if (goal) { goal.traverse(o => { if (o.isMesh && o.userData.cs !== undefined) o.castShadow = o.userData.cs; }); const [x, z] = goal.userData.home; goal.visible = true; goal.userData.flying = false; goal.position.set(x, 0.65, z); goal.scale.setScalar(goal.userData.s); }
     if (boat) { boat.position.x = cell(cols - 1, 0)[0] + 1.35; boat.rotation.z = 0; }
     tweens.length = 0; busy = false;
     const [x, z] = cell(start[0], start[1]);
@@ -475,6 +502,8 @@ export function createWorld(container) {
     wreath: [0.72, 1.2, -0.72, 0.4], stocking: [0.55, 0.47, -0.42, 0.3], lights: [-0.15, 1.62, -0.72, 1.6],
     bell: [-0.15, 1.5, -0.72, 0.2], candycane: [0.3, 1.1, -0.72, 0.34], snowman: [0.35, 0.21, 0.3, 0.44],
   };
+  const roomSpot = (id, order) => roomKind === 'barn' ? BARN_SPOT(Math.max(0, order.indexOf(id))) : HOUSE_SPOT[id];
+  const roomSize = id => roomKind === 'barn' ? 0.42 : HOUSE_SPOT[id][3];
   // kind: 'barn' | 'house' | null(로봇) — ids: 지금까지 모은 것 (순서대로)
   function setRoom(kind, ids = [], order = []) {
     roomKind = kind;
@@ -485,8 +514,7 @@ export function createWorld(container) {
     const box = g.userData.items; box.clear();
     ids.forEach(id => {
       const o = makeItem(id);
-      if (kind === 'barn') { const [x, y, z] = BARN_SPOT(order.indexOf(id)); fit(o, 0.42); o.position.set(x, y, z); }
-      else { const [x, y, z, sz] = HOUSE_SPOT[id]; fit(o, sz); o.position.set(x, y, z); }
+      const [x, y, z] = roomSpot(id, order); fit(o, roomSize(id)); o.position.set(x, y, z);
       box.add(o);
     });
   }
@@ -494,16 +522,19 @@ export function createWorld(container) {
   // "내 로봇" 창: 같은 장면을 로봇 가까이에서 한 번 더 그림 (빙글 돌며 등 쪽 준비물도 보이게)
   const pcam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   let portraitEl = null;
+  function roomCam(asp) {
+    pcam.position.set(ROOM.x, 1.15, 5.1);
+    pcam.lookAt(ROOM.x, 0.85, -0.3);
+    pcam.aspect = asp; pcam.updateProjectionMatrix(); pcam.updateMatrixWorld();
+  }
   function portrait(el) { portraitEl = el; }
   function drawPortrait(t) {
     if (!portraitEl) return;
     const c = renderer.domElement.getBoundingClientRect(), p = portraitEl.getBoundingClientRect();
     const w = p.width, h = p.height, x = p.left - c.left, y = c.bottom - p.bottom;
     if (w < 10) return;
-    if (roomKind) {
-      pcam.position.set(ROOM.x, 1.15, 5.1);
-      pcam.lookAt(ROOM.x, 0.85, -0.3);
-    } else {
+    if (roomKind) roomCam(w / h);
+    else {
       const a = t * 0.6, rp = robot.position;
       pcam.position.set(rp.x + Math.sin(a) * 3.6, rp.y + 1.7, rp.z + Math.cos(a) * 3.6);
       pcam.lookAt(rp.x, rp.y + 0.68, rp.z);
