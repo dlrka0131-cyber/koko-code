@@ -329,6 +329,7 @@ const MISSIONS = {
   4: '가을 곡식을 모아<br>코코의 창고를 채워요!',
   5: '크리스마스 장식을 모아<br>코코의 집을 꾸며요!',
 };
+document.fonts && document.fonts.load('20px GriunCoco'); // 미션 창 글꼴 미리 받기
 function mission(i, then) {
   const lv = LEVELS[i].lv;
   framedModal(`레벨${lv} 미션`, `<p class="mGoal">${MISSIONS[lv]}</p>

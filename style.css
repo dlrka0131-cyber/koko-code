@@ -1,4 +1,5 @@
 @font-face { font-family: 'OnePop'; src: url('onepop.woff2') format('woff2'); }
+@font-face { font-family: 'GriunCoco'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2601-1@1.0/Griun_Cocochoitoon-Rg.woff2') format('woff2'); font-display: swap; }
 :root {
   --deep: #1f5f7a; --soft: #5b7f8f; --move: #3b82d6; --gem: #e94f92; --loop: #f0a530;
   --rail: #c79f74; --glow: #ffe14d; --ok: #2fb36d; --line: #b9cdd6;
@@ -324,3 +325,6 @@ body[data-theme="winter"] { background: linear-gradient(#dbe9f7, #f7fbff 60%); }
   font: 800 clamp(11px, .85vw, 15px)/1 Pretendard, sans-serif; padding: .35em .7em; border-radius: 999px;
   background: rgba(255,255,255,.92); color: var(--deep); box-shadow: 0 2px 6px rgba(0,40,70,.18); }
 .homeArt .prog.spring { color: #c04a74; } .homeArt .prog.summer { color: #1a87a5; } .homeArt .prog.autumn { color: #b85a22; } .homeArt .prog.winter { color: #3f6f9e; }
+
+/* 레벨 미션 창 글꼴: 그리운 코코초이툰 (크레용 스케치북 '도화지 열기'와 같은 글꼴) */
+.card.framed:has(.mGoal) .fRib h2, .card.framed .mGoal, .card.framed:has(.mGoal) .btn { font-family: 'GriunCoco', 'OnePop', sans-serif; font-weight: 400; }
