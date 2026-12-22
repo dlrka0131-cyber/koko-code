@@ -201,7 +201,7 @@ body[data-theme="winter"] { background: linear-gradient(#dbe9f7, #f7fbff 60%); }
 .homeFoot { color: rgba(255,255,255,.9); text-shadow: 0 1px 3px rgba(0,0,0,.25); z-index: 1; }
 /* 그림이 잘리지 않게 화면 안에 다 보이기, 남는 옆자리는 흐린 그림으로 */
 .homeArt { width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); }
-.home::before { content: ''; position: absolute; inset: -40px; background: url(home.jpg) center / cover; filter: blur(28px) brightness(.95); }
+.home::before { content: ''; position: absolute; inset: -40px; background: url(home.jpg?v=2) center / cover; filter: blur(28px) brightness(.95); }
 
 /* ---------- 섬마다 다른 팝업 (제미나이 시안 A·B·C) ---------- */
 .card { position: relative; isolation: isolate; border: 12px solid transparent; border-radius: 34px;
@@ -319,7 +319,8 @@ body[data-theme="winter"] { background: linear-gradient(#dbe9f7, #f7fbff 60%); }
 .card.framed .btn.big { font-size: calc(6cqw * var(--k, 1)); padding: calc(2.6cqw * var(--k, 1)) calc(7cqw * var(--k, 1)) calc(2cqw * var(--k, 1)); border-radius: 4.5cqw; }
 
 /* 첫 화면 21:9 그림 (레벨 이름표는 그림 안에) */
-.homeArt { width: min(100vw, 233.28vh); height: min(100vh, 42.87vw); }
+/* 화면 위아래까지 꽉 채우기 — 납작하지 않은 화면에선 양옆 바다를 조금(한쪽 4%까지)만 자름 */
+.homeArt { width: min(max(100vw, 233.34vh), 109.5vw); height: min(max(42.86vw, 100vh), 46.93vw); }
 .hot.start { left: 42.2%; top: 82.3%; width: 15.5%; height: 12.3%; }
 .homeArt .prog { position: absolute; transform: translateY(-50%); pointer-events: none; white-space: nowrap;
   font: 800 clamp(11px, .85vw, 15px)/1 Pretendard, sans-serif; padding: .35em .7em; border-radius: 999px;
@@ -328,3 +329,9 @@ body[data-theme="winter"] { background: linear-gradient(#dbe9f7, #f7fbff 60%); }
 
 /* 레벨 미션 창 글꼴: 그리운 코코초이툰 (크레용 스케치북 '도화지 열기'와 같은 글꼴) */
 .card.framed:has(.mGoal) .fRib h2, .card.framed .mGoal, .card.framed:has(.mGoal) .btn { font-family: 'GriunCoco', 'OnePop', sans-serif; font-weight: 400; }
+
+/* 16:9처럼 위아래가 남는 화면: 하늘색·바다색으로 이어서 띠가 안 보이게 */
+@media (max-aspect-ratio: 21/10) {
+  .home::before { inset: 0; filter: none; background: linear-gradient(#58c1f4 50%, #35a9c8 50%); }
+  .homeArt img { -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent); }
+}
