@@ -390,7 +390,7 @@ $('resetBtn').onclick = () => { if (running) { stopReq = true; return; } hideToa
 $('clearBtn').innerHTML = icon('trash');
 $('clearBtn').onclick = () => { if (running) return; prog = []; drawTrack(); hideToast(); resetAll(); };
 $('hintBtn').innerHTML = icon('bulb', '#1f5f7a');
-$('goHome').innerHTML = icon('home', '#1f5f7a');
+$('goHome').innerHTML = `${icon('home', '#1f5f7a')}<span>처음으로</span>`;
 $('goHome').onclick = () => !running && (closeModal(), showHome());
 $('hintBtn').onclick = () => {
   if (running) return;

@@ -261,7 +261,8 @@ body[data-theme="winter"] { background: linear-gradient(#dbe9f7, #f7fbff 60%); }
   --rib1: #ff7676; --rib2: #e03e46; --ribSh: #a8252c; --tt: #fff; --ttSh: #7d1a20; --ring: #b02a32; --msg: #e6f1fc; --msgT: #3f6f9e; }
 
 /* 첫 화면 단추 (왼쪽 위 집 모양) */
-#goHome { flex: none; }
+#goHome { flex: none; width: auto; border-radius: 26px; padding: 0 20px 0 14px; display: flex; align-items: center; gap: 8px; color: #1f5f7a; }
+#goHome span { font-family: 'OnePop'; font-size: 22px; white-space: nowrap; }
 
 /* ---------- 그림 틀 팝업 (성공·안내) ---------- */
 .card.framed { width: min(640px, calc(88vh / var(--ar))); aspect-ratio: 1 / var(--ar); max-width: none; padding: 0; border: 0; border-radius: 0;
